@@ -1,0 +1,54 @@
+@import "tailwindcss";
+
+@theme {
+  --color-bgStart: #0d1117;
+  --color-bgEnd: #161b22;
+  --color-cardBg: #1e242c;
+  --color-accent: #58a6ff;
+  --color-accentHover: #1f6feb;
+}
+
+@layer base {
+  body {
+    @apply bg-bgStart text-gray-300 font-sans tracking-wide antialiased select-none;
+  }
+}
+
+@layer components {
+  .nav-item {
+    @apply flex items-center gap-3 px-4 py-3 rounded-lg text-sm transition-all duration-200 cursor-pointer;
+  }
+
+  .nav-item:hover {
+    @apply bg-white/5 text-white;
+  }
+
+  .nav-item.active {
+    @apply bg-accent/20 text-white font-medium border-l-4 border-accent rounded-l-none;
+  }
+
+  .input-field {
+    @apply w-full bg-black/30 border border-gray-700/50 rounded-lg px-4 py-3 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-accent focus:ring-1 focus:ring-accent transition-all duration-200;
+  }
+
+  .btn-primary {
+    @apply w-full bg-accent hover:bg-accentHover text-white font-semibold rounded-lg px-4 py-3 transition-colors duration-200 disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+}
+
+/* Animations */
+@keyframes slideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-slide-down {
+  animation: slideDown 0.4s ease-out forwards;
+}

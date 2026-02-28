@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rate Limit Evasion Lab</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+</head>
+<body>
+
+    <div class="sidebar">
+        <h2>VULN<span>WEB</span> Level <span id="currentLevelNav">1</span></h2>
+        <nav>
+            <a href="#" class="nav-btn active" data-target="level1">Level 1: Login Page (IP Spoofing)</a>
+            <a href="#" class="nav-btn" data-target="level2">Level 2: Forgot Password (Normalization)</a>
+            <a href="#" class="nav-btn" data-target="level3">Level 3: OTP Verification (Session)</a>
+            <a href="#" class="nav-btn" data-target="level4">Level 4: API Login (JSON Batching)</a>
+            <a href="#" class="nav-btn" data-target="level5">Level 5: Apply Promo (Path Mismatch)</a>
+        </nav>
+    </div>
+
+    <div class="main-content">
+        <div id="toast-container"></div>
+
+        <!-- Level 1 -->
+        <div class="level-container active" id="level1">
+            <div class="header">
+                <h1>Admin Login</h1>
+                <p>Please enter your credentials to access the VULNWEB admin panel.</p>
+            </div>
+            <div class="auth-card">
+                <form id="form-level1">
+                    <div class="input-group">
+                        <label>Username</label>
+                        <input type="text" id="l1-user" value="admin" required>
+                    </div>
+                    <div class="input-group">
+                        <label>Password</label>
+                        <input type="password" id="l1-pass" placeholder="Enter password (hint: guess!)" required>
+                    </div>
+                    <button type="submit" class="btn primary">Login</button>
+                </form>
+            </div>
+            <div class="hint">Goal: Brute-force the password. <br>Hint: What happens if you add an `X-Forwarded-For: 127.0.0.1` header in Burp Suite and increment the IP?</div>
+        </div>
+
+        <!-- Level 2 -->
+        <div class="level-container" id="level2">
+            <div class="header">
+                <h1>Forgot Password</h1>
+                <p>Enter your email address to receive a password reset link.</p>
+            </div>
+            <div class="auth-card">
+                <form id="form-level2">
+                    <div class="input-group">
+                        <label>Email Address</label>
+                        <input type="email" id="l2-email" value="admin@vulnweb.com" required>
+                    </div>
+                    <button type="submit" class="btn primary">Send Reset Link</button>
+                </form>
+            </div>
+            <div class="hint">Goal: Flood the admin's inbox with reset emails. <br>Hint: Does the rate limiter check `admin@vulnweb.com` exactly? What if you add spaces or change casing?</div>
+        </div>
+
+        <!-- Level 3 -->
+        <div class="level-container" id="level3">
+            <div class="header">
+                <h1>Two-Factor Authentication</h1>
+                <p>We've sent a 4-digit code to your device. Please enter it below.</p>
+            </div>
+            <div class="auth-card auth-card-otp">
+                <form id="form-level3">
+                    <div class="otp-inputs">
+                        <input type="text" maxlength="4" id="l3-otp" placeholder="0000" autocomplete="off" required>
+                    </div>
+                    <button type="submit" class="btn primary">Verify Code</button>
+                </form>
+                <button type="button" id="l3-reset" class="btn secondary" style="margin-top: 15px; width: 100%;">Clear Session (Simulate New Login)</button>
+            </div>
+            <div class="hint">Goal: Guess the 4-digit OTP. <br>Hint: The rate limit is tied to your `session_id` cookie. What happens if you delete that cookie in your browser's Developer Tools (F12 -> Application -> Cookies)?</div>
+        </div>
+
+        <!-- Level 4 -->
+        <div class="level-container" id="level4">
+            <div class="header">
+                <h1>Mobile API Login</h1>
+                <p>Simulating a mobile device connecting to our `/api/level4/login` endpoint.</p>
+            </div>
+            <div class="auth-card">
+                 <form id="form-level4">
+                    <div class="input-group">
+                        <label>Username</label>
+                        <input type="text" id="l4-user" value="admin" required>
+                    </div>
+                    <div class="input-group">
+                        <label>Password</label>
+                        <input type="password" id="l4-pass" placeholder="(Try sending 1 request)" required>
+                    </div>
+                    <button type="submit" class="btn primary">Attempt Login (Single)</button>
+                </form>
+            </div>
+            <div class="hint">Goal: Guess the password via a single request. <br>Hint: You are limited to 5 HTTP requests per minute. But wait... does the API accept a JSON Array `[{...}, {...}]` instead of a single object? Intercept in Burp to find out!</div>
+        </div>
+
+        <!-- Level 5 -->
+        <div class="level-container" id="level5">
+            <div class="header">
+                <h1>Checkout Promo</h1>
+                <p>Apply your exclusive VULNWEB promo code below.</p>
+            </div>
+            <div class="auth-card">
+                 <form id="form-level5">
+                    <div class="input-group">
+                        <label>Promo Code</label>
+                        <input type="text" id="l5-code" placeholder="Enter code..." required>
+                    </div>
+                    <button type="submit" class="btn primary">Apply Code</button>
+                </form>
+            </div>
+            <div class="hint">Goal: Brute-force the secret WINNER promo code. <br>Hint: The WAF strictly blocks `/api/level5/apply-promo`. What happens if you request `/api/level5/apply-promo/` with a trailing slash in Burp Suite?</div>
+        </div>
+
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
